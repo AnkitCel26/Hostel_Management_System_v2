@@ -1,111 +1,90 @@
-# Hostel Management System
+# AGENTS.md
 
-## Project Instructions
+## 1. Project Overview
 
-Build this project from scratch according to:
+Hostel Management System V2 is a full-stack web application designed to manage hostel operations, users, and administrative activities.
 
-MRD/Hostel_Management_System_MRD.md
+## 2. Technology Stack
 
-## Architecture
-
-The application should contain:
-
-- React + TypeScript frontend
-- Node.js + TypeScript backend
-- Express
+### Frontend
+- React with TypeScript
+- Vite
+- Apollo Client
 - GraphQL
+
+### Backend
+- Node.js with TypeScript
+- Express.js
 - Apollo Server
 - TypeORM
 - PostgreSQL
 
-## Development Rules
+## 3. Project Architecture
 
-1. Build the project from scratch.
-2. Follow the MRD phase by phase.
-3. Do not skip phases.
-4. Do not implement future phases unless requested.
-5. Read the relevant MRD section before implementation.
-6. Keep backend business logic inside service layers.
-7. Keep GraphQL resolvers focused on API operations.
-8. Use TypeORM entities and migrations for database changes.
-9. Use transactions when multiple related records must change together.
-10. Keep Admin and Tenant authorization separate.
-11. Do not expose passwords through GraphQL.
-12. Use environment variables for secrets and configuration.
-13. Keep frontend and backend GraphQL types consistent.
-14. Use reusable components where appropriate.
-15. Do not unnecessarily add technologies that are not required by the MRD.
+### Frontend: `frontend/src/`
+- `pages/`: Application pages.
+- `components/`: Reusable UI components.
+- `graphql/`: GraphQL queries and mutations.
 
-## Validation
+### Backend: `backend/src/`
+- `graphql/resolvers.ts`: GraphQL resolvers.
+- `graphql/typeDefs.ts`: GraphQL schema definitions.
+- `graphql/services/`: Business logic.
+- `authUtility/authmiddleware.ts`: Auth guards (`requireAuth`, `requireAdmin`, `requireTenant`).
+- `entities/`: TypeORM entities.
+- `migrations/`: Database migrations.
+- `utils/`: Shared helpers. Check here before creating a new helper.
+- `scripts/`: `verify:*` integration scripts.
+- `config/`: Configuration.
 
-After each phase:
+Follow the existing folder structure. Do not create unnecessary folders or files.
 
-- Run TypeScript checks.
-- Run linting.
-- Run builds where applicable.
-- Check the implemented functionality.
-- Verify the phase acceptance criteria.
+## 4. Coding Conventions
 
-Do not automatically continue to the next phase.
+- Use TypeScript.
+- Follow existing coding patterns and naming conventions.
+- Keep resolvers thin and business logic inside services.
+- Use `requireTenant` and `requireAdmin` where appropriate.
+- Add docstrings to GraphQL type definitions.
+- Reuse existing components and utilities.
+- Keep code simple, readable, and maintainable.
 
-## UI/UX Rules
+## 5. Boundaries and Safety Rules
 
-1. Follow the UI/UX Design System defined in:
-   MRD/Hostel_Management_System_MRD.md
+- Never modify `.env` files.
+- Do not create or modify migrations without approval.
+- Do not install new dependencies without approval.
+- Do not modify unrelated files.
+- Do not make code changes when asked only to investigate or explain.
+- Do not bypass authentication or authorization.
+- Do not make assumptions without checking the existing code.
+- Verify library and database behaviour against the installed versions and official documentation, not memory.
+- If you introduce a mistake, identify the root cause and correct it before continuing.
 
-2. Use Material UI consistently across the application.
+## 6. Testing and Validation
 
-3. Do not introduce a different color palette or visual style for individual modules.
+Available commands:
 
-4. Reuse existing UI components where appropriate.
+```bash
+npm run typecheck
+npm run lint
+npm run build
+```
 
-5. Maintain consistent layouts, typography, spacing, forms, tables, cards, buttons, and status indicators.
+- Run from the repo root to check both apps, or inside `backend/` or `frontend/` to check one.
+- Check `backend/package.json` for available `verify:*` scripts.
+- There is no dedicated unit test suite.
+- Do not invent test commands.
+- Verify changes using the available commands.
 
-6. Every data-driven page must handle loading, success, empty, and error states.
+## 7. Agent Workflow
 
-7. Maintain responsive and accessible UI across Admin and Tenant portals.
-
-8. Do not change the defined UI/UX design system unless explicitly requested.
-
-## Frontend Conventions
-
-1. Global chrome (skip link, sticky header, main landmark, footer) lives in
-   `src/components/AppShell.tsx` via `AppHeader` / `AppFooter`. `AppShell` is
-   route-aware: portal routes (`/admin/*`, `/tenant/*`, `/profile`) render
-   inside the post-login `PortalShell` (sidebar navigation + portal top bar,
-   in `src/components/portal/`), while public pages keep the marketing
-   header/footer. Pages render inside it and must not render their own
-   app-level header/footer.
-
-2. Typography uses Inter (loaded in `index.html`), set once in `src/theme.ts`.
-   This was an explicitly approved deviation from the MRD's "Material UI
-   default typography" wording. The MRD color palette remains unchanged.
-
-3. Shared UI components in `src/components/`: `AppShell`, `AppHeader`,
-   `AppFooter`, `SystemStatus` (live backend health indicator),
-   `FeatureCard`, `AuthLayout` (split-screen shell for auth pages),
-   `ProductPreview` (decorative mini-dashboard visual),
-   `LoadingIndicator`, `ErrorAlert`, `PageHeader` (page heading + action
-   slot), `EmptyState`, `OccupancyChip` (room occupancy status),
-   `StatCard` (summary statistic tile with tinted icon badge),
-   `PaymentStatusChip` (rent payment status).
-   Reuse these before creating new ones. Portal chrome lives in
-   `src/components/portal/`: `PortalShell` (sidebar + top bar layout for
-   post-login routes) and `portalNav` (per-role navigation config).
-   Admin-specific dialogs live in `src/components/admin/`:
-   `PgFormDialog`, `RoomFormDialog`, `TenantFormDialog`, `PaymentFormDialog`.
-
-4. GraphQL operations live in `src/graphql/operations.ts` — do not inline
-   `gql` documents in pages/components.
-
-5. Global mutation feedback lives in `src/context/SnackbarContext.tsx`
-   (`useSnackbar()`). After any create/update succeeds, call
-   `success(message)` — the toast auto-hides after ~3.5s. Do not add
-   per-page `Snackbar` components; keep field/form errors inline.
-
-6. User-facing copy says "Property"/"Properties" for the PG domain —
-   users never see "PG" in the UI. The API/domain layer keeps the MRD
-   name (`Pg`, `pgId`, `createPg`, …) unchanged. Read display terms from
-   `src/utils/labels.ts` (`PROPERTY_TERM`). This was an explicitly
-   approved product decision; the admin properties route is
-   `/admin/properties` (`/admin/pg` redirects to it).
+1. Understand the task.
+2. Inspect the relevant files.
+3. Explain how the existing code works.
+4. Identify the required changes.
+5. Suggest an implementation approach.
+6. Wait for my approval before modifying files.
+7. Help me implement the changes step by step.
+8. Explain important code and concepts so I can learn.
+9. Verify the changes and report the results.
